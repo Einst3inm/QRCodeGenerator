@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Tells the browser to block every outside connection, so nothing you type can leave this device. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<meta name="description" content="A free, private QR code generator. Your link stays on this device.">
+<meta name="description" content="A free QR code generator for links and text.">
 <meta name="theme-color" content="#036667" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#014748" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -193,10 +193,7 @@ a,a:visited{color:var(--accent);text-underline-offset:3px}
 .hw .link{display:block;margin-bottom:-10px;color:#014748;font-size:14px;font-weight:800}
 .band .hw :focus-visible{outline-color:var(--blue)}
 
-/* Tabs, banners, cards */
-.tabs{display:flex;gap:4px;margin-top:-22px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.08)}
-.tabs button{flex:1;min-height:44px;border:0;border-radius:12px;background:none;font-weight:700;font-size:15px;color:var(--mut)}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+/* Banners, cards */
 #banner p{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--wt);font-size:14px}
 #banner .link{font-size:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}
@@ -249,8 +246,6 @@ legend{font-size:14px;font-weight:700;margin-bottom:8px;padding:0}
 .lgr .row{margin:0}
 
 /* How it works */
-.how h2{font-size:24px;line-height:1.15;font-weight:800;margin:22px 0 8px}
-.how ol,.how ul{padding-left:20px;margin:0}.how li{margin:8px 0}
 .map{display:block;width:100%;max-width:340px;margin:0 auto}
 .key{list-style:none;padding:0!important;margin:14px 0 0!important;display:grid;gap:10px}
 .key li{display:flex;gap:10px;font-size:14px;margin:0!important}
@@ -287,6 +282,7 @@ tr.cur>:first-child{border-radius:10px 0 0 10px}tr.cur>:last-child{border-radius
 .faq details[open] summary::after{content:"–"}
 .faq details p{margin:0 0 12px}
 .faq ul{padding-left:20px;margin:0 0 12px}.faq li{margin:4px 0}
+.faq .key{margin:14px 0!important}.faq .cap{margin:12px 0!important}.faq .map{margin:4px auto 0}
 .faq .lic{font-size:13px;color:var(--mut)}
 body.open{overflow:hidden}
 
@@ -301,11 +297,17 @@ body.open{overflow:hidden}
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23036667'/><path transform='translate(12 12) scale(.76)' d='M12 46V80Q12 88 20 88H80Q88 88 88 80V20Q88 12 80 12H20Q12 12 12 20V46H28V59Q28 64 33 64H59Q64 64 64 59V33Q64 28 59 28H33Q28 28 28 33V46H42V50H50V42H42V46H46' fill='none' stroke='white' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <script>try{var t=localStorage.getItem('qr-codes.theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+/* The How it works button: its name where there's room, a ? on a phone */
+.hb span{display:none}
+@media (min-width:480px){.icon.hb{width:auto;padding:0 14px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap}.hb svg{display:none}.hb span{display:inline}}
+@media (max-width:345px){.topin{gap:4px}.topin .icon{width:40px;height:40px}}
+</style>
 </head>
 <body>
 <header class="top"><div class="topin">
   <h1 class="brand"><svg class="logo" width="30" height="30" viewBox="5 5 90 90" aria-hidden="true"><path d="M12 46V80Q12 88 20 88H80Q88 88 88 80V20Q88 12 80 12H20Q12 12 12 20V46H28V59Q28 64 33 64H59Q64 64 64 59V33Q64 28 59 28H33Q28 28 28 33V46H42V50H50V42H42V46H46" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>QR Codes</h1>
-  <button id="helpBtn" class="icon" type="button" data-a="help" aria-label="Help and FAQ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2v.3"/></svg></button>
+  <button id="helpBtn" class="icon hb" type="button" data-a="how" aria-label="How it works"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2v.3"/></svg><span>How it works</span></button>
   <button id="themeBtn" class="icon" type="button" data-a="theme" aria-label="Switch between light and dark mode"></button>
   <button id="setBtn" class="icon" type="button" data-a="settings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
 </div></header>
@@ -318,13 +320,9 @@ body.open{overflow:hidden}
 </div></section>
 
 <main class="wrap">
-  <nav class="tabs" role="tablist" aria-label="Views">
-    <button id="tab-make" role="tab" type="button" data-a="view" data-v="make" aria-selected="true" aria-controls="v-make">Your code</button>
-    <button id="tab-how" role="tab" type="button" data-a="view" data-v="how" aria-selected="false" aria-controls="v-how">How it works</button>
-  </nav>
   <div id="banner"></div>
 
-  <section id="v-make" role="tabpanel" aria-labelledby="tab-make">
+  <section id="v-make">
     <div class="card" id="code">
       <h2>Your code</h2>
       <p class="mut small" id="about"></p>
@@ -353,14 +351,11 @@ body.open{overflow:hidden}
       <input id="file" type="file" accept="image/*" hidden>
     </div>
   </section>
-  <section id="v-how" class="how" role="tabpanel" aria-labelledby="tab-how" hidden></section>
 </main>
 
 <footer class="wrap foot">
-  <p>This site was designed to be free and useful.</p>
   <p>QR codes are made with <a href="https://github.com/nayuki/QR-Code-generator" target="_blank" rel="noopener noreferrer">Project Nayuki’s QR Code generator library</a> (MIT License).</p>
-  <p>Version 1 (Last updated 23rd December, 2026)</p>
-  <p><button type="button" class="link" data-a="help">Questions? Read the FAQ</button></p>
+  <p>Version 2 (Last updated 23rd December, 2026)</p>
 </footer>
 <div id="sheet" class="sheet" hidden></div>
 <div id="toast" class="toast" role="status" hidden><span></span></div>
@@ -1359,9 +1354,7 @@ function render() {
     catch (e) { S.err = e instanceof RangeError ? 'long' : 'other'; }
   }
   S.clean = text;
-  for (const v of ['make', 'how']) { $('#v-' + v).hidden = S.view !== v; $('#tab-' + v).setAttribute('aria-selected', String(S.view === v)); }
   renderLink(); renderOptions(); renderCode();
-  if (S.view === 'how') renderHow();
 }
 function setHTML(el, h) { if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } }
 function renderLink() {
@@ -1461,7 +1454,7 @@ function mapSVG(qr, level) {
   for (let y = 0; y < qr.size; y++) for (let x = 0; x < qr.size; x++) { const k = J[y][x] + (qr.getModule(x, y) ? 1 : 0); P[k] = (P[k] || '') + `M${x} ${y}h1v1h-1z`; }
   return `<svg class="map" viewBox="0 0 ${qr.size} ${qr.size}" shape-rendering="crispEdges" role="img" aria-label="A code with each square coloured by its job, as listed below">${Object.keys(P).map((k) => `<path d="${P[k]}" fill="${JOB[k[0]]}"${k[1] === '1' ? '' : ' fill-opacity=".2"'}/>`).join('')}</svg>`;
 }
-function renderHow() {
+function howHTML() {
   const own = !!S.qr, level = levelOf(), text = own ? S.clean : 'https://example.com', qr = S.qr || encode(text, level);
   const total = Math.floor(QR.getNumRawDataModules(qr.version) / 8), data = QR.getNumDataCodewords(qr.version, level.ecc);
   const it = hostOf(text) || S.fix ? 'link' : 'text';
@@ -1477,51 +1470,33 @@ function renderHow() {
     ['d', `Your ${it}`, `is written here as dark and light squares, in ${data} groups of 8.`],
     ['e', 'Error correction', `is ${total - data} more groups of 8, used to repair damaged parts of the code.`]
   ];
-  $('#v-how').innerHTML = `<h2>How a link becomes a code</h2><p>The link itself is written into the squares. Nothing else is needed to read it: no account, no website in between, and no expiry date.</p>
-  <div class="card"><h3>${own ? 'The parts of your code' : 'The parts of a code'}</h3>${mapSVG(qr, level)}<ul class="key">${key.map(([k, b, t]) => `<li><i style="background:${JOB[k]}"></i><span><b>${b}</b> ${t}</span></li>`).join('')}</ul><p class="cap">${own ? 'This is your code, coloured to show its parts.' : 'This example holds https://example.com. Paste a link to see your own.'} Pale squares are the light ones.</p></div>
-  <div class="card"><h3>When someone scans it</h3><ol><li>The phone finds the three corner markers and straightens the picture.</li><li>It reads each square as dark or light.</li><li>It repairs any damaged parts with error correction.</li><li>It shows the ${it}${it === 'link' ? ', and a tap opens it' : ''}.</li></ol></div>
-  <div class="card"><h3>What each error correction level costs</h3><table><thead><tr><th scope="col">Level</th><th scope="col">Damage it survives</th><th scope="col">Squares</th></tr></thead><tbody>${rows}</tbody></table><p class="cap">These are the sizes for ${own ? `your ${it}` : 'the example'}. More squares make a code harder to scan when it’s small, so a higher level isn’t always better.</p></div>`;
+  const sec = (id, t, h) => `<details id="how-${id}"><summary>${t}</summary>${h}</details>`;
+  return `<div class="faq">${[
+    sec('code', 'How a link becomes a code', `<p>The link itself is written into the squares. Nothing else is needed to read it: no account, no website in between, and no expiry date.</p>${mapSVG(qr, level)}<ul class="key">${key.map(([k, b, t]) => `<li><i style="background:${JOB[k]}"></i><span><b>${b}</b> ${t}</span></li>`).join('')}</ul><p class="cap">${own ? 'This is your code, coloured to show its parts.' : 'This example holds https://example.com. Paste a link to see your own.'} Pale squares are the light ones.</p><p>To read it, the phone finds the three corner markers, reads each square as dark or light, repairs any damage, and shows the ${it}.</p>`),
+    sec('levels', 'Which error correction level to pick', `<p>Medium suits most codes. Pick Low for long links, Quartile for codes that may get worn or dirty, and High if you want a logo.</p><table><thead><tr><th scope="col">Level</th><th scope="col">Damage it survives</th><th scope="col">Squares</th></tr></thead><tbody>${rows}</tbody></table><p class="cap">These are the sizes for ${own ? `your ${it}` : 'the example'}. More squares make a code harder to scan when it’s small, so a higher level isn’t always better.</p>`),
+    sec('scan', 'If your code doesn’t scan', '<ul><li>Clean the camera, add light and hold the phone further away.</li><li>Use a margin of at least 4 squares.</li><li>Use black squares on a white background. Many phones can’t read light squares on a dark background.</li><li>Remove the logo. It covers up to about 6% of the code.</li><li>Print it bigger, or use a shorter link.</li></ul><p>If it scans but the page doesn’t open, check the link itself.</p>'),
+    sec('links', 'Links, text and expiry', '<ul><li><b>Your code never expires.</b> It works as long as the link does, and it doesn’t need this app once it’s made.</li><li><b>You can’t change the link after printing.</b> A new link needs a new code. If it might change, use the address of a page you control and update that page.</li><li><b>Nobody counts the scans.</b> Some code makers put their own link in between, so they can count scans, show ads or switch the code off. Here the phone goes straight to your link.</li><li><b>Start links with https://.</b> Without it, some phones show plain text that can’t be tapped.</li><li><b>Text works too.</b> A code holds up to about 2,900 plain characters with Low error correction, or about 1,270 with High. Accents, emoji and other alphabets take more space.</li></ul>'),
+    sec('files', 'Downloading and printing', '<ul><li><b>PNG</b> is a picture that works almost everywhere, such as in messages and documents.</li><li><b>SVG</b> stays sharp at any size, so it’s best for posters and signs.</li><li><b>Print size:</b> make the code at least a tenth as wide as the distance people scan it from. For 30 cm away, 3 cm works. For 2 metres, use about 20 cm.</li><li><b>Test it</b> with a phone before you print many copies, especially with a logo.</li><li><b>Codes aren’t kept here,</b> so download yours before you close the page. On a phone, you can also touch and hold the code to save it to your photos.</li></ul><p>Your codes are yours to use anywhere, including for a business, with no fee and no credit needed.</p>'),
+    sec('phone', 'Installing it on a phone or computer', `<p>Installed, QR Codes gets its own icon, opens full screen and works offline.</p><p><b>iPhone or iPad:</b> open ${ext(APP_URL, 'the QR Codes website')} in Safari. Tap Share (tap ··· first if you don’t see it), then Add to Home Screen. Keep “Open as Web App” on and tap Add.</p><p><b>Android:</b> open the website in Chrome and tap Install app when it’s offered, or tap ⋮, then Add to home screen, then Install.</p><p><b>Computer:</b> in Chrome or Edge, use Install app in Settings or the install icon in the address bar.</p>`),
+    sec('updates', 'Sharing and updates', `<p><b>To share QR Codes,</b> send ${ext(APP_URL, 'the website link')} (best on phones) or ${ext(FILE_URL, 'the download link')} (for computers).</p><p><b>Updates</b> reach the website and the installed app by themselves when they open with internet. A downloaded copy doesn’t update: download it again from the same link.</p>`),
+    sec('credits', 'Credits and licence', `<p>Made by Einstein Mwase. The app’s files are on ${ext(REPO_URL, 'GitHub')}.</p><p>${ext('https://github.com/nayuki/QR-Code-generator', 'Project Nayuki’s QR Code generator library')} works out the squares. The font is ${ext('https://github.com/tokotype/PlusJakartaSans', 'Plus Jakarta Sans')}, copyright 2020 The Plus Jakarta Sans Project Authors, under the SIL Open Font License 1.1. Its full licence is inside this page’s file.</p><p>“QR Code” is a registered trademark of DENSO WAVE INCORPORATED, the company that invented it.</p><p><b>The library’s licence:</b></p>${MIT}`),
+    sec('apps', 'More apps', `<p>QR Codes is part of a family of 9 apps with simple uses. The others are:</p>
+<ul>
+  <li><a href="https://einst3inm.github.io/PeriodTracker/" target="_blank" rel="noopener noreferrer">Cycles</a> tracks period cycles.</li>
+  <li><a href="https://einst3inm.github.io/BillSplitter/" target="_blank" rel="noopener noreferrer">Dutch?</a> splits a bill.</li>
+  <li><a href="https://einst3inm.github.io/MoneyPlanner/" target="_blank" rel="noopener noreferrer">k’ching</a> plans your money and shows it in charts.</li>
+  <li><a href="https://einst3inm.github.io/JulianDateConverter/" target="_blank" rel="noopener noreferrer">Julian Days</a> converts dates to Julian Dates and back.</li>
+  <li><a href="https://einst3inm.github.io/ChillTimeEstimator/" target="_blank" rel="noopener noreferrer">Chills</a> estimates how long a drink takes to get cold.</li>
+  <li><a href="https://einst3inm.github.io/WheelSpinner/" target="_blank" rel="noopener noreferrer">Spins</a> spins a wheel to pick something at random.</li>
+  <li><a href="https://einst3inm.github.io/GymTracker/" target="_blank" rel="noopener noreferrer">Gains</a> tracks gym workouts.</li>
+  <li><a href="https://einst3inm.github.io/LinearInterpolator/" target="_blank" rel="noopener noreferrer">Lines</a> estimates values between or beyond points you know.</li>
+</ul>`),
+  ].join('')}</div>`;
 }
 
-// ---------- Help and FAQ ----------
-const FAMILY = [
-  ['PeriodTracker', 'Cycles', 'tracks period cycles'],
-  ['BillSplitter', 'Dutch?', 'splits a bill'],
-  ['MoneyPlanner', 'k’ching', 'plans your money and shows it in charts'],
-  ['JulianDateConverter', 'Julian Days', 'converts dates to Julian Dates and back'],
-  ['ChillTimeEstimator', 'Chills', 'estimates how long a drink takes to get cold'],
-  ['WheelSpinner', 'Spins', 'spins a wheel to pick something at random'],
-  ['GymTracker', 'Gains', 'tracks gym workouts'],
-  ['LinearInterpolator', 'Lines', 'estimates values between or beyond points you know']
-];
 const MIT = `<p class="lic">Copyright (c) Project Nayuki. (MIT License)<br>${ext('https://www.nayuki.io/page/qr-code-generator-library', 'https://www.nayuki.io/page/qr-code-generator-library')}</p>
 <p class="lic">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
 <ul class="lic"><li>The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</li><li>The Software is provided "as is", without warranty of any kind, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose and noninfringement. In no event shall the authors or copyright holders be liable for any claim, damages or other liability, whether in an action of contract, tort or otherwise, arising from, out of or in connection with the Software or the use or other dealings in the Software.</li></ul>`;
-const FAQ = [
-  ['How do I make a code?', '<p>Paste a link at the top and your code appears. Change the options if you want to, scan the code with your phone to check it, then download, copy or print it.</p>'],
-  ['How do I use it on my phone?', '<p>Open the app link and paste your link. To give it its own icon, install it on your home screen. It then opens full screen and works offline.</p><p><b>iPhone or iPad:</b> open the app link in Safari. Tap Share (tap ··· first if you don’t see it), then Add to Home Screen. Keep “Open as Web App” on and tap Add.</p><p><b>Android:</b> open the app link in Chrome and tap Install app when it’s offered, in the banner at the top or in Settings. Or tap ⋮, then Add to home screen, then Install.</p><p>To save a code to your photos, touch and hold it, then choose the option to save the image.</p>', 'phone'],
-  ['How do I use it on a computer?', `<p>Open the app link, or the qr-codes.html file you downloaded, in your browser. In Chrome or Edge, you can also install it from the app link: go to Settings and choose Install app, or use the install icon in the address bar.</p>`],
-  ['Will my code stop working?', '<p>Not because of this app. The link itself goes into the code, so the code works as long as the link does. It has no expiry date, and it doesn’t need this app once it’s made.</p>', 'last'],
-  ['Does anyone count the scans?', '<p>No. Some code makers put their own link in the code, so every scan passes through them first. They can count scans, show ads or switch the code off. Here, the phone goes straight to your link, with no middleman.</p><p>The website you link to can still count its own visitors, as it can for any link.</p>'],
-  ['Can I change the link after I print the code?', '<p>No. The link is part of the code, so a new link needs a new code. If the link might change, use the address of a page you control and update that page instead.</p>'],
-  ['Why should my link start with https://?', '<p>Phones use the start of a link to tell that it’s a link. Without it, some show plain text that can’t be tapped. The “s” means the connection is secure, so nobody in between can read or change the page.</p>'],
-  ['Should I download a PNG or an SVG?', '<p>A PNG is a picture that works almost everywhere, such as in messages, documents and posts. An SVG is a drawing that stays sharp at any size, so it’s best for posters, signs and design programs.</p>'],
-  ['How big should I print my code?', '<p>A common rule of thumb is to make the code at least a tenth as wide as the distance people scan it from. For a table, 3 cm works at 30 cm away. For a poster scanned from 2 metres, use about 20 cm.</p><p>Always test the printed code before you make many copies.</p>'],
-  ['Which error correction level should I pick?', '<p>Medium suits most codes. Pick Low for long links, Quartile for codes that may get worn or dirty, and High if you want a logo. A higher level adds more squares, so the code needs more space.</p>'],
-  ['Can I add a logo?', '<p>Yes. Pick High error correction, then choose a logo. It covers up to about 6% of the code, and error correction fills in what’s hidden. Test-scan the code with more than one phone before you share it.</p>'],
-  ['Which colours scan best?', '<p>Black on white is the safest. The squares must be darker than the background, because many phones can’t read a light code on a dark background. That’s why the app only offers dark squares on light backgrounds. It also warns you when the contrast is too low.</p>'],
-  ['My code doesn’t scan. What should I do?', '<ul><li>Clean the camera, add light and hold the phone further away.</li><li>Use a margin of at least 4 squares.</li><li>Use black squares on a white background.</li><li>Remove the logo.</li><li>Print it bigger, or use a shorter link.</li></ul><p>If it scans but the page doesn’t open, check the link itself.</p>'],
-  ['Can I use text instead of a link?', '<p>Yes. Any text works, and the phone shows it when the code is scanned. A code holds up to about 2,900 plain characters with Low error correction, or about 1,270 with High. Accents, emoji and other alphabets take more space.</p>'],
-  ['Does it need the internet, an account or anyone’s servers?', '<p>No. It runs entirely in your browser, with no account and no server. The downloaded file works offline from the start. Opened from a link, it needs the internet once; after that it opens offline too.</p>'],
-  ['Where is my data kept?', '<p>Your links, text and logos are never saved. They’re gone when you close the page. Only your options and your choice of light or dark mode are kept, in this browser on this device, and Settings can reset the options.</p><p>All the apps in this family share one website address. If you clear that website’s data in your browser, you erase what every app saved, not just this one.</p><p>Nothing is sent anywhere. The page even tells your browser to block outside connections.</p>'],
-  ['How do I switch between light and dark mode?', '<p>Tap the sun or moon button at the top. To follow your device’s setting instead, go to Settings, then Appearance, and choose Match device. Your code keeps its own colours in both modes.</p>'],
-  ['How do I share the app with someone?', `<p>Send them ${ext(APP_URL, 'the app link')}, which works best on phones, or ${ext(FILE_URL, 'the download link')} for a computer.</p>`],
-  ['How do I get the latest version?', '<p>If you use the app link or the icon on your home screen, updates arrive by themselves. The next time you open the app with internet, you get the newest version. The version number and the date it was last updated are at the bottom of the main screen.</p><p>A downloaded file doesn’t update itself, so download it again from the same link.</p>'],
-  ['Is it free to use for my business?', '<p>Yes. The codes you make are yours to use anywhere, with no fee and no credit needed. “QR Code” is a registered trademark of DENSO WAVE INCORPORATED, the company that invented it.</p>'],
-  ['Who made it?', `<p>Einstein Mwase. The app’s files are on ${ext(REPO_URL, 'GitHub')}.</p><p>It uses two free projects: ${ext('https://github.com/nayuki/QR-Code-generator', 'Project Nayuki’s QR Code generator library')}, which works out the squares, and the ${ext('https://github.com/tokotype/PlusJakartaSans', 'Plus Jakarta Sans')} font (Copyright 2020 The Plus Jakarta Sans Project Authors, SIL Open Font License 1.1). The font’s full licence is inside this page’s file.</p>`],
-  ['Are there other apps like this one?', `<p>Yes. This app is part of a family of 9 apps with simple uses. The others are:</p><ul>${FAMILY.map(([r, n, d]) => `<li>${ext('https://einst3inm.github.io/' + r + '/', n)} ${d}.</li>`).join('')}</ul>`, 'family'],
-  ['What is the licence for the QR Code generator library?', MIT, 'licence']
-];
 
 // ---------- light and dark mode ----------
 const mqDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -1548,7 +1523,7 @@ const isStandalone = () => { try { return matchMedia('(display-mode: standalone)
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function installSec() {
   let p, btn = '';
-  if (!onWeb()) p = `This downloaded copy can’t be installed. For an app icon on your phone or computer, open ${ext(APP_URL, 'the app link')} instead.`;
+  if (!onWeb()) p = `This downloaded copy can’t be installed. For an app icon on your phone or computer, open ${ext(APP_URL, 'the website')} instead.`;
   else if (isStandalone()) p = 'You’re using the installed app.';
   else if (S.installEvt) { p = 'Give the app its own icon and window. It opens full screen and works offline.'; btn = '<div class="row"><button type="button" class="primary" data-a="install">Install app</button></div>'; }
   else if (isIOS()) p = 'In Safari, tap Share (tap ··· first if you don’t see it), then Add to Home Screen. Keep “Open as Web App” on and tap Add.';
@@ -1559,7 +1534,7 @@ function renderBanner() {
   let h = '';
   let off = S.noHint;
   try { off = off || localStorage.getItem(LS + 'installHint') === 'no'; } catch (e) { /* storage blocked: still offer it */ }
-  if (onWeb() && !isStandalone() && !off && (S.installEvt || isIOS())) h = `<p>Install the app: it gets its own icon, opens full screen and works offline. ${S.installEvt ? '<button type="button" class="link" data-a="install">Install app</button>' : '<button type="button" class="link" data-a="help" data-q="phone">How to add it</button>'} · <button type="button" class="link" data-a="hideinstall">Not now</button></p>`;
+  if (onWeb() && !isStandalone() && !off && (S.installEvt || isIOS())) h = `<p>Install the app: it gets its own icon, opens full screen and works offline. ${S.installEvt ? '<button type="button" class="link" data-a="install">Install app</button>' : '<button type="button" class="link" data-a="how" data-q="phone">How to add it</button>'} · <button type="button" class="link" data-a="hideinstall">Not now</button></p>`;
   $('#banner').innerHTML = h;
 }
 function hideHint() { S.noHint = true; try { localStorage.setItem(LS + 'installHint', 'no'); } catch (e) { /* storage blocked: hide it for this visit */ } renderBanner(); }
@@ -1573,11 +1548,10 @@ function toast(text) {
 }
 function sheetHTML() {
   const head = (t) => `<div class="shead"><h2 id="st">${t}</h2><button class="icon" type="button" data-a="close" aria-label="Close">${ICON.x}</button></div>`;
-  if (S.sheet === 'help') return head('Help and FAQ') + `<div class="faq">${FAQ.map(([q, a, id]) => `<details${id ? ` id="faq-${id}"` : ''}><summary>${q}</summary>${a}</details>`).join('')}</div>`;
+  if (S.sheet === 'how') return head('How it works') + howHTML();
   return head('Settings') + `
   <section><h3>Appearance</h3><div class="tog">${[['device', 'Match device'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => `<button type="button" data-a="themepref" data-v="${v}" aria-pressed="${themePref() === v}">${l}</button>`).join('')}</div></section>
   ${installSec()}
-  <section><h3>Privacy</h3><p class="mut">Your links, text and logos are never saved or sent anywhere. Only your options are kept, in this browser on this device.</p></section>
   <section><h3>Options</h3><p class="mut">Go back to Medium size, Medium error correction, a margin of 4 squares, and black on white.</p><div class="row"><button type="button" data-a="reset">Reset options</button></div></section>`;
 }
 let opener = null;
@@ -1591,9 +1565,9 @@ function openSheet(name) {
   el.hidden = false;
   el.querySelector('button').focus();
 }
-function openHelp(q) {
-  openSheet('help');
-  const d = q && document.getElementById('faq-' + q);
+function openHow(q) {
+  openSheet('how');
+  const d = q && document.getElementById('how-' + q);
   if (!d) return;
   d.open = true;
   d.querySelector('summary').focus({ preventScroll: true });
@@ -1637,7 +1611,6 @@ const box = $('#txt');
 function grow() { box.style.height = 'auto'; box.style.height = Math.min(200, box.scrollHeight) + 'px'; box.style.overflowY = box.scrollHeight > 200 ? 'auto' : 'hidden'; }
 function setText(t) { box.value = t; S.text = t; grow(); render(); }
 const ACT = {
-  view: (b) => { S.view = b.dataset.v; render(); },
   opt: (b) => setOpt(b.dataset.k, b.dataset.v),
   margin: (b) => setOpt('margin', clamp(S.opt.margin + +b.dataset.d, 0, 10)),
   high: () => { setOpt('ec', 'H'); const n = document.querySelector('#oLogo button'); if (n) n.focus(); },
@@ -1658,7 +1631,7 @@ const ACT = {
   pick: () => $('#file').click(),
   unlogo: () => { S.logo = null; S.logoURL = ''; render(); const n = document.querySelector('#oLogo button'); if (n) n.focus(); },
   settings: () => openSheet('settings'),
-  help: (b) => openHelp(b.dataset.q),
+  how: (b) => openHow(b.dataset.q),
   close: () => openSheet(null),
   reset: () => { S.opt = Object.assign({}, DEF); try { localStorage.removeItem(LS + 'options'); } catch (e) { /* storage blocked */ } render(); toast('Options reset.'); },
   theme: () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
@@ -1684,7 +1657,6 @@ $('#sheet').addEventListener('keydown', (ev) => {
   const all = [...$('#sheet').querySelectorAll('button,summary,a')].filter((x) => x.getClientRects().length), a = all[0], z = all[all.length - 1];
   if (ev.shiftKey && document.activeElement === a) { ev.preventDefault(); z.focus(); } else if (!ev.shiftKey && document.activeElement === z) { ev.preventDefault(); a.focus(); }
 });
-$('.tabs').addEventListener('keydown', (ev) => { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { S.view = S.view === 'make' ? 'how' : 'make'; render(); $('#tab-' + S.view).focus(); } });
 window.addEventListener('resize', grow);
 window.addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); S.installEvt = ev; renderBanner(); if (S.sheet === 'settings') openSheet('settings'); });
 window.addEventListener('appinstalled', () => { S.installEvt = null; hideHint(); if (S.sheet === 'settings') openSheet('settings'); });

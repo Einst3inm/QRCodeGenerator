@@ -2,7 +2,7 @@
 // It always tries the website first and only falls back to its saved copy of the app's files.
 // It never sees or stores your links, text or logos.
 // All Einst3inm apps share einst3inm.github.io, so it only deletes QR Codes' own old copies.
-const CACHE = 'qr-codes-v1';
+const CACHE = 'qr-codes-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('qr-codes-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
